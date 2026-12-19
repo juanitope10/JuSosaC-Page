@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--=============== REMIXICON ===============-->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+
+    <!--=============== CSS ===============-->
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script>
+      (function(){var t=localStorage.getItem('theme'),h=localStorage.getItem('hue');
+      if(t==='dark')document.documentElement.classList.add('dark-theme');
+      if(h)document.documentElement.style.setProperty('--hue',h);})();
+    </script>
+
+    <title>Contacto | JuSosaC</title>
+  </head>
+  <body>
+    <!--=============== NAVBAR ===============-->
+    <nav class="nav">
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-list grid">
+          <li class="nav-item">
+            <a href="index.html" class="nav-link">
+              <i class="ri-home-4-line nav-icon"></i>
+              <h3 class="nav-name">Home</h3>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="about.html" class="nav-link">
+              <i class="ri-user-3-line nav-icon"></i>
+              <h3 class="nav-name">About</h3>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="portfolio.html" class="nav-link">
+              <i class="ri-folder-2-line nav-icon"></i>
+              <h3 class="nav-name">Portfolio</h3>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="contact.html" class="nav-link active-link">
+              <i class="ri-mail-open-line nav-icon"></i>
+              <h3 class="nav-name">Contact</h3>
+            </a>
+          </li>
+        </ul>
+
+        <i class="ri-close-line nav-close" id="nav-close"></i>
+      </div>
+
+      <div class="nav-toggle" id="nav-toggle">
+        <i class="ri-menu-line"></i>
+      </div>
+    </nav>
+
+    <!--=============== MAIN ===============-->
+    <main class="section container">
+      <!--=============== CONTACT ===============-->
+      <section class="contact">
+        <h2 class="section-title">Contáctame</h2>
+
+        <div class="contact-container grid">
+          <div class="contact-info grid">
+            <div class="contact-card">
+              <i class="ri-map-pin-line contact-icon"></i>
+              <h3 class="contact-title">Ubicación</h3>
+              <p class="contact-data">Bogotá, Colombia</p>
+            </div>
+            <div class="contact-card">
+              <i class="ri-briefcase-line contact-icon"></i>
+              <h3 class="contact-title">Freelance</h3>
+              <p class="contact-data">Disponible</p>
+            </div>
+            <div class="contact-card">
+              <i class="ri-mail-line contact-icon"></i>
+              <h3 class="contact-title">Correo</h3>
+              <p class="contact-data">jusosac@gmail.com</p>
+            </div>
+            <div class="contact-card">
+              <i class="ri-phone-line contact-icon"></i>
+              <h3 class="contact-title">Celular</h3>
+              <p class="contact-data">+57 317 268 3303</p>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form">
+            <div class="contact-form-group grid">
+              <div class="contact-form-div">
+                <input type="text" name="user_name" class="contact-form-input" placeholder="Tu nombre completo *" required />
+              </div>
+              <div class="contact-form-div">
+                <input type="email" name="user_email" class="contact-form-input" placeholder="Tu correo" required />
+              </div>
+            </div>
+            <div class="contact-form-div">
+              <input type="text" name="user_subject" class="contact-form-input" placeholder="Asunto" required />
+            </div>
+            <div class="contact-form-div contact-form-area">
+              <textarea name="user_message" class="contact-form-input" placeholder="Tu mensaje" required></textarea>
+            </div>
+
+            <button type="submit" class="button">
+              Enviar mensaje
+              <span class="button-icon"><i class="ri-send-plane-line"></i></span>
+            </button>
+            <p class="contact-message" id="contact-message"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!--=============== STYLE SWITCHER ===============-->
+    <div class="style-switcher" id="style-switcher">
+      <div class="style-switcher-toggler" id="style-toggler">
+        <i class="ri-settings-3-line"></i>
+      </div>
+      <h3 class="style-switcher-title">Estilo</h3>
+      <div class="style-switcher-colors">
+        <button class="color-btn" data-hue="0" aria-label="Rojo"><img src="assets/img/red.png" alt=""></button>
+        <button class="color-btn" data-hue="30" aria-label="Naranja"><img src="assets/img/orange.png" alt=""></button>
+        <button class="color-btn" data-hue="50" aria-label="Amarillo"><img src="assets/img/yellow.png" alt=""></button>
+        <button class="color-btn" data-hue="90" aria-label="Verde"><img src="assets/img/yellowgreen.png" alt=""></button>
+        <button class="color-btn" data-hue="220" aria-label="Azul"><img src="assets/img/blue.png" alt=""></button>
+        <button class="color-btn" data-hue="271" aria-label="Violeta"><img src="assets/img/blueviolet.png" alt=""></button>
+        <button class="color-btn" data-hue="310" aria-label="Magenta"><img src="assets/img/magenta.png" alt=""></button>
+      </div>
+      <button class="theme-btn" id="theme-btn" aria-label="Cambiar tema"><i class="ri-moon-line"></i></button>
+    </div>
+
+    <!--=============== EMAIL JS ===============-->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <!--=============== MAIN JS ===============-->
+    <script src="assets/js/main.js"></script>
+
+    <!--=============== CONTACT JS ===============-->
+    <script src="assets/js/contact.js"></script>
+  </body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--=============== REMIXICON ===============-->
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+
+    <!--=============== CSS ===============-->
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script>
+      (function(){var t=localStorage.getItem('theme'),h=localStorage.getItem('hue');
+      if(t==='dark')document.documentElement.classList.add('dark-theme');
+      if(h)document.documentElement.style.setProperty('--hue',h);})();
+    </script>
+
+    <title>Roadmap | JuSosaC</title>
+  </head>
+  <body>
+    <!--=============== NAVBAR ===============-->
+    <nav class="nav">
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-list grid">
+          <li class="nav-item">
+            <a href="index.html" class="nav-link">
+              <i class="ri-home-4-line nav-icon"></i>
+              <h3 class="nav-name">Home</h3>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="about.html" class="nav-link">
+              <i class="ri-user-3-line nav-icon"></i>
+              <h3 class="nav-name">About</h3>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="portfolio.html" class="nav-link">
+              <i class="ri-folder-2-line nav-icon"></i>
+              <h3 class="nav-name">Portfolio</h3>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="contact.html" class="nav-link">
+              <i class="ri-mail-open-line nav-icon"></i>
+              <h3 class="nav-name">Contact</h3>
+            </a>
+          </li>
+        </ul>
+
+        <i class="ri-close-line nav-close" id="nav-close"></i>
+      </div>
+
+      <div class="nav-toggle" id="nav-toggle">
+        <i class="ri-menu-line"></i>
+      </div>
+    </nav>
+
+    <!--=============== MAIN ===============-->
+    <main class="section container">
+      <h2 class="section-title">Mi <span>roadmap</span></h2>
+    <!--=============== GOALS ===============-->
+      <section class="goals" style="margin-top:0">
+        <div class="goals-progress">
+          <div class="goals-progress-text"><span>5 de 13 metas completadas</span><span>38%</span></div>
+          <div class="goals-bar"><div class="goals-bar-fill" style="width:38%"></div></div>
+        </div>
+        <div class="goals-container grid">
+          <div class="goals-col goals-done">
+            <h4 class="goals-col-title"><i class="ri-checkbox-circle-fill"></i> Completado <span class="goals-count">5</span></h4>
+            <ul class="goals-list grid">
+              <li class="goal-item">
+                <h4 class="goal-title">Machine Learning Specialization</h4>
+                <p class="goal-sub">Stanford Online</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">Deep Learning Specialization</h4>
+                <p class="goal-sub">Coursera</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">TensorFlow Developer</h4>
+                <p class="goal-sub">Coursera</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">Data Engineering</h4>
+                <p class="goal-sub">AWS</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">Google Data Analytics</h4>
+                <p class="goal-sub">Coursera · Power BI</p>
+              </li>
+            </ul>
+          </div>
+          <div class="goals-col goals-doing">
+            <h4 class="goals-col-title"><i class="ri-loader-4-line"></i> En curso <span class="goals-count">2</span></h4>
+            <ul class="goals-list grid">
+              <li class="goal-item">
+                <h4 class="goal-title">Estadística, énfasis en Analítica de Datos</h4>
+                <p class="goal-sub">Universidad Nacional · grado esperado 2027</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">Proyectos en GitHub</h4>
+                <p class="goal-sub">SVM, SGD y series de tiempo del S&P 500</p>
+              </li>
+            </ul>
+          </div>
+          <div class="goals-col goals-next">
+            <h4 class="goals-col-title"><i class="ri-flag-2-line"></i> Próximo <span class="goals-count">6</span></h4>
+            <ul class="goals-list grid">
+              <li class="goal-item">
+                <h4 class="goal-title">AWS Cloud Practitioner</h4>
+                <p class="goal-sub">Certificación base</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">AWS Machine Learning Engineer – Associate</h4>
+                <p class="goal-sub">Entrenar y desplegar con SageMaker</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">AWS Data Engineer – Associate</h4>
+                <p class="goal-sub">Pipelines y data lakes</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">Proyecto: data lake en AWS</h4>
+                <p class="goal-sub">S3, Glue, Athena y dashboard</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">Proyecto: modelo en producción</h4>
+                <p class="goal-sub">SageMaker, Lambda y API Gateway</p>
+              </li>
+              <li class="goal-item">
+                <h4 class="goal-title">Docker, FastAPI y Streamlit</h4>
+                <p class="goal-sub">Demos con enlace público</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+
+    <!--=============== STYLE SWITCHER ===============-->
+    <div class="style-switcher" id="style-switcher">
+      <div class="style-switcher-toggler" id="style-toggler">
+        <i class="ri-settings-3-line"></i>
+      </div>
+      <h3 class="style-switcher-title">Estilo</h3>
+      <div class="style-switcher-colors">
+        <button class="color-btn" data-hue="0" aria-label="Rojo"><img src="assets/img/red.png" alt=""></button>
+        <button class="color-btn" data-hue="30" aria-label="Naranja"><img src="assets/img/orange.png" alt=""></button>
+        <button class="color-btn" data-hue="50" aria-label="Amarillo"><img src="assets/img/yellow.png" alt=""></button>
+        <button class="color-btn" data-hue="90" aria-label="Verde"><img src="assets/img/yellowgreen.png" alt=""></button>
+        <button class="color-btn" data-hue="220" aria-label="Azul"><img src="assets/img/blue.png" alt=""></button>
+        <button class="color-btn" data-hue="271" aria-label="Violeta"><img src="assets/img/blueviolet.png" alt=""></button>
+        <button class="color-btn" data-hue="310" aria-label="Magenta"><img src="assets/img/magenta.png" alt=""></button>
+      </div>
+      <button class="theme-btn" id="theme-btn" aria-label="Cambiar tema"><i class="ri-moon-line"></i></button>
+    </div>
+
+    <!--=============== MAIN JS ===============-->
+    <script src="assets/js/main.js"></script>
+  </body>
+</html>
