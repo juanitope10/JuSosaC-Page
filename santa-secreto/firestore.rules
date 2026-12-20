@@ -2,22 +2,48 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Primos anotados: se pueden leer; crear solo antes del sorteo; nunca borrar.
+    // Primos anotados: visibles; solo se pueden crear antes del sorteo.
     match /members/{id} {
       allow read: if true;
       allow create: if !exists(/databases/$(database)/documents/draw/main)
-        && request.resource.data.keys().hasOnly(['name','pub','wrapped','joinedAt','viewed'])
-        && request.resource.data.viewed == false;
-      // lo único que se puede cambiar es marcar "viewed" = true
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewed'])
-        && request.resource.data.viewed == true;
-      allow delete: if false;
+        && request.resource.data.keys().hasOnly(['name','joinedAt']);
+      allow update, delete: if false;
     }
 
-    // Sorteo: se escribe una sola vez y no se puede modificar ni borrar.
+    // Marca de que el sorteo ya se hizo (se escribe una sola vez).
     match /draw/main {
       allow read: if true;
-      allow create: if true;   // si ya existe, Firestore lo trata como update (denegado)
+      allow create: if !exists(/databases/$(database)/documents/draw/main);
+      allow update, delete: if false;
+    }
+
+    // Resultado de cada primo: solo lo lee el dispositivo que reclamó ese nombre.
+    match /results/{id} {
+      allow create: if !exists(/databases/$(database)/documents/draw/main);
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/claims/$(id))
+        && get(/databases/$(database)/documents/claims/$(id)).data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Quién reclamó cada nombre: una sola vez por nombre, y un solo nombre por dispositivo.
+    match /claims/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && exists(/databases/$(database)/documents/draw/main)
+        && request.resource.data.keys().hasOnly(['uid','at'])
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/devices/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/devices/$(request.auth.uid));
+      allow update, delete: if false;
+    }
+
+    // Un dispositivo -> un solo reclamo.
+    match /devices/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['claim'])
+        && getAfter(/databases/$(database)/documents/claims/$(request.resource.data.claim)).data.uid == uid;
       allow update, delete: if false;
     }
   }

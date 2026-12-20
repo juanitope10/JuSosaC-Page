@@ -11,16 +11,13 @@
   .wrap{width:100%;max-width:480px}
   h1{color:#fff;text-align:center;margin:8px 0 16px}
   .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 14px #0005}
-  input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #bbb;width:100%;margin-top:8px}
+  input,select,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #bbb;width:100%;margin-top:8px;background:#fff}
   button{background:var(--red);color:#fff;border:0;font-weight:600;cursor:pointer}
   button:disabled{opacity:.5}
-  .tabs{display:flex;gap:8px;margin-bottom:12px}
-  .tabs button{margin:0;background:#2e5a43}
-  .tabs button.on{background:var(--red)}
   ul{list-style:none;padding:0;margin:10px 0}
   li{display:flex;justify-content:space-between;padding:8px 10px;background:#f4f4f4;border-radius:8px;margin-bottom:6px}
   .hint{font-size:.85rem;color:#666;margin-top:6px}
-  .result{font-size:1.7rem;text-align:center;color:var(--green);font-weight:700;padding:16px}
+  .result{font-size:1.8rem;text-align:center;color:var(--green);font-weight:700;padding:16px}
   .err{color:var(--red);text-align:center;margin-top:10px}
   .ok{color:var(--green);text-align:center;margin-top:10px}
   .hidden{display:none}
@@ -33,31 +30,31 @@
 
   <div id="setup" class="card hidden">
     <b>Falta configurar Firebase</b>
-    <p class="hint">Pega tu <code>firebaseConfig</code> al inicio del script de <code>santa-secreto/index.html</code>.</p>
+    <p class="hint">Pega tu <code>firebaseConfig</code> en <code>santa-secreto/index.html</code>.</p>
   </div>
 
   <div id="app" class="hidden">
-    <div class="tabs">
-      <button id="tabJoin" class="on">Anotarme</button>
-      <button id="tabSee">Ver mi amigo</button>
-    </div>
 
+    <!-- antes del sorteo -->
     <div id="paneJoin" class="card">
       <b>Anótate</b>
       <input id="jName" placeholder="Tu nombre" autocomplete="off">
-      <input id="jPass" type="password" placeholder="Inventa tu clave secreta (mín. 6)" autocomplete="new-password">
-      <input id="jPass2" type="password" placeholder="Repite tu clave" autocomplete="new-password">
       <button id="jGo">Anotarme</button>
-      <div class="hint">Esta clave es solo tuya: te la pedirá la página para revelarte a quién le regalas. No la compartas y no la olvides, no se puede recuperar.</div>
       <div id="jMsg"></div>
     </div>
 
-    <div id="paneSee" class="card hidden">
-      <b>¿A quién le regalo?</b>
-      <input id="sName" placeholder="Tu nombre" autocomplete="off">
-      <input id="sPass" type="password" placeholder="Tu clave secreta" autocomplete="current-password">
-      <button id="sGo">Ver</button>
-      <div id="sMsg"></div>
+    <!-- después del sorteo -->
+    <div id="paneClaim" class="card hidden">
+      <b>Descubre a quién le regalas</b>
+      <p class="hint">⚠️ Solo se puede <b>una vez por celular</b>. Elige tu nombre con cuidado: lo que veas ahí queda fijo y no se puede cambiar.</p>
+      <select id="cSel"></select>
+      <button id="cGo">Ver mi amigo secreto</button>
+      <div id="cMsg"></div>
+    </div>
+
+    <div id="paneDone" class="card hidden">
+      <b id="dWho"></b>
+      <div id="dRes"></div>
     </div>
 
     <div class="card">
@@ -68,8 +65,8 @@
 
     <div id="admin" class="card hidden">
       <b>Organizador</b>
-      <p class="hint">Cuando estén todos anotados. El sorteo se hace una sola vez y ya no se puede repetir ni añadir a nadie.</p>
-      <button id="draw" disabled>🎲 Hacer el sorteo (definitivo)</button>
+      <p class="hint">Hazlo cuando estén todos anotados. Es definitivo: no se puede repetir ni añadir a nadie después.</p>
+      <button id="draw" disabled>🎲 Hacer el sorteo</button>
       <div id="aMsg"></div>
     </div>
   </div>
@@ -77,7 +74,8 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, writeBatch }
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, writeBatch }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ====== PEGA AQUÍ TU CONFIG DE FIREBASE ======
@@ -92,71 +90,81 @@ const firebaseConfig = {
 const $ = id => document.getElementById(id);
 if(!firebaseConfig.projectId){ $('setup').classList.remove('hidden'); throw new Error('sin config'); }
 $('app').classList.remove('hidden');
-const db = getFirestore(initializeApp(firebaseConfig));
 
-const enc = new TextEncoder(), dec = new TextDecoder();
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
 const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
 const idOf = s => norm(s).replace(/[^a-z0-9]/g,'_');
-const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
-const esc = s => s.replace(/[<>&"]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const esc = s => String(s).replace(/[<>&"]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const rand = n => { const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; };
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const say = (el,t,c)=>{ $(el).className=c; $(el).textContent=t; };
 
-async function passKey(pass, salt){
-  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:300000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+let members = [], claims = {}, drawn = false, uid = null, mine = null; // mine = {id,name,result}
+
+// el dispositivo guarda su resultado también localmente (por si se pierde la sesión)
+const cache = JSON.parse(localStorage.getItem('santa_mine')||'null');
+
+await signInAnonymously(auth).then(c => uid = c.user.uid).catch(e => { console.error(e); say('jMsg','No se pudo iniciar sesión anónima (¿activaste Anonymous en Firebase?)','err'); });
+
+function showMine(m){
+  mine = m;
+  $('paneJoin').classList.add('hidden'); $('paneClaim').classList.add('hidden');
+  $('paneDone').classList.remove('hidden');
+  $('dWho').textContent = 'Eres '+m.name+' en este celular.';
+  $('dRes').innerHTML = '<div class="result">🎁 '+esc(m.result)+'</div><div class="hint" style="text-align:center">¡Shhh, es secreto! Este celular ya no puede consultar a nadie más.</div>';
+  localStorage.setItem('santa_mine', JSON.stringify(m));
 }
-const RSA = {name:'RSA-OAEP', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256'};
 
-let members = [], drawn = false;
-
-// ---- pestañas ----
-const tab = which => {
-  $('paneJoin').classList.toggle('hidden', which!=='join');
-  $('paneSee').classList.toggle('hidden', which!=='see');
-  $('tabJoin').classList.toggle('on', which==='join');
-  $('tabSee').classList.toggle('on', which==='see');
-};
-$('tabJoin').onclick = ()=>tab('join'); $('tabSee').onclick = ()=>tab('see');
-if(location.hash === '#admin') $('admin').classList.remove('hidden');
-
-// ---- lista en vivo ----
 function pintar(){
   $('count').textContent = members.length;
   $('list').innerHTML = members.map(m =>
-    `<li><span>${esc(m.name)}</span><span>${drawn ? (m.viewed ? '👀 ya consultó' : '⏳ pendiente') : '✅'}</span></li>`).join('');
+    `<li><span>${esc(m.name)}</span><span>${drawn ? (claims[m.id] ? '👀 ya consultó' : '⏳ pendiente') : '✅'}</span></li>`).join('');
   $('status').textContent = drawn ? 'El sorteo ya se hizo. 🎁' : 'Esperando a que se anoten todos…';
-  $('jGo').disabled = drawn;
   $('draw').disabled = drawn || members.length < 3;
+  if(!mine){
+    $('paneJoin').classList.toggle('hidden', drawn);
+    $('paneClaim').classList.toggle('hidden', !drawn);
+    const libres = members.filter(m=>!claims[m.id]);
+    $('cSel').innerHTML = '<option value="">— Elige tu nombre —</option>' + libres.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  }
 }
+if(location.hash === '#admin') $('admin').classList.remove('hidden');
+if(cache) showMine(cache);
+
 onSnapshot(collection(db,'members'), s => {
   members = s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
   pintar();
 });
+onSnapshot(collection(db,'claims'), s => { claims = {}; s.docs.forEach(d=>claims[d.id]=d.data()); pintar(); });
 onSnapshot(doc(db,'draw','main'), s => { drawn = s.exists(); pintar(); });
+
+// si este dispositivo ya reclamó antes (sesión intacta pero sin caché), recupéralo
+if(uid && !cache){
+  try{
+    const dv = await getDoc(doc(db,'devices',uid));
+    if(dv.exists()){
+      const id = dv.data().claim, r = await getDoc(doc(db,'results',id)), m = await getDoc(doc(db,'members',id));
+      if(r.exists() && m.exists()) showMine({id, name:m.data().name, result:r.data().to});
+    }
+  }catch(e){ console.error(e); }
+}
 
 // ---- anotarse ----
 $('jGo').onclick = async () => {
-  const name = $('jName').value.trim().replace(/\s+/g,' '), p = $('jPass').value;
-  const msg = (t,c)=>{ $('jMsg').className=c; $('jMsg').textContent=t; };
-  if(!name) return msg('Escribe tu nombre','err');
-  if(p.length < 6) return msg('La clave debe tener al menos 6 caracteres','err');
-  if(p !== $('jPass2').value) return msg('Las claves no coinciden','err');
-  $('jGo').disabled = true; msg('Anotando… (unos segundos)','hint');
+  const name = $('jName').value.trim().replace(/\s+/g,' ');
+  if(!name) return say('jMsg','Escribe tu nombre','err');
+  $('jGo').disabled = true;
   try{
     const ref = doc(db,'members',idOf(name));
-    if((await getDoc(ref)).exists()) { msg('Ese nombre ya está anotado','err'); return; }
-    const kp = await crypto.subtle.generateKey(RSA, true, ['encrypt','decrypt']);
-    const pub = JSON.stringify(await crypto.subtle.exportKey('jwk', kp.publicKey));
-    const priv = await crypto.subtle.exportKey('pkcs8', kp.privateKey);
-    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, await passKey(p, salt), priv);
-    await setDoc(ref, {name, pub, wrapped:{salt:b64(salt), iv:b64(iv), ct:b64(ct)}, joinedAt:Date.now(), viewed:false});
-    msg('¡Listo, '+name+'! Guarda bien tu clave. 🎄','ok');
-    $('jName').value=$('jPass').value=$('jPass2').value='';
-  }catch(e){ console.error(e); msg('No se pudo anotar (¿ya se hizo el sorteo?)','err'); }
-  finally{ $('jGo').disabled = drawn; }
+    if((await getDoc(ref)).exists()) return say('jMsg','Ese nombre ya está anotado','err');
+    await setDoc(ref, {name, joinedAt:Date.now()});
+    say('jMsg','¡Listo, '+name+'! Cuando se haga el sorteo, vuelve a entrar a este link. 🎄','ok');
+    $('jName').value='';
+  }catch(e){ console.error(e); say('jMsg','No se pudo anotar (¿ya se hizo el sorteo?)','err'); }
+  finally{ $('jGo').disabled = false; }
 };
 
 // ---- sorteo (una sola vez) ----
@@ -164,38 +172,31 @@ $('draw').onclick = async () => {
   if(!confirm('¿Sortear con '+members.length+' personas? Es definitivo.')) return;
   $('draw').disabled = true;
   try{
-    const orden = shuffle(members);   // un solo ciclo: nadie se toca a sí mismo
-    const results = {};
-    for(let i=0;i<orden.length;i++){
-      const pub = await crypto.subtle.importKey('jwk', JSON.parse(orden[i].pub), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['encrypt']);
-      const ct = await crypto.subtle.encrypt({name:'RSA-OAEP'}, pub, enc.encode(orden[(i+1)%orden.length].name));
-      results[orden[i].id] = b64(ct);
-    }
-    await setDoc(doc(db,'draw','main'), {results, at:Date.now()});
-    $('aMsg').className='ok'; $('aMsg').textContent='Sorteo hecho. Avisa a los primos que entren a "Ver mi amigo".';
-  }catch(e){ console.error(e); $('aMsg').className='err'; $('aMsg').textContent='Error: '+e.message; $('draw').disabled=false; }
+    const orden = shuffle(members);  // un solo ciclo: nadie se toca a sí mismo
+    const batch = writeBatch(db);
+    orden.forEach((m,i)=> batch.set(doc(db,'results',m.id), {to: orden[(i+1)%orden.length].name}));
+    batch.set(doc(db,'draw','main'), {at:Date.now(), n:orden.length});
+    await batch.commit();
+    say('aMsg','Sorteo hecho. Avisa a los primos que vuelvan a entrar al link.','ok');
+  }catch(e){ console.error(e); say('aMsg','Error: '+e.message,'err'); $('draw').disabled=false; }
 };
 
-// ---- ver resultado ----
-$('sGo').onclick = async () => {
-  const msg = (t,c)=>{ $('sMsg').className=c; $('sMsg').innerHTML=t; };
-  const name = $('sName').value, p = $('sPass').value;
-  if(!name || !p) return msg('Escribe nombre y clave','err');
-  $('sGo').disabled = true; msg('Revisando…','hint');
+// ---- reclamar mi nombre (una vez por celular) ----
+$('cGo').onclick = async () => {
+  const id = $('cSel').value;
+  if(!id) return say('cMsg','Elige tu nombre','err');
+  const name = members.find(m=>m.id===id)?.name;
+  if(!confirm('¿Eres '+name+'?\nEsto es definitivo: este celular quedará asignado a ese nombre.')) return;
+  $('cGo').disabled = true;
   try{
-    const [m, d] = await Promise.all([getDoc(doc(db,'members',idOf(name))), getDoc(doc(db,'draw','main'))]);
-    if(!m.exists()) return msg('No encontré ese nombre','err');
-    if(!d.exists()) return msg('El sorteo todavía no se ha hecho','err');
-    const w = m.data().wrapped;
-    let privBuf;
-    try{ privBuf = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(w.iv)}, await passKey(p, unb64(w.salt)), unb64(w.ct)); }
-    catch{ return msg('Clave incorrecta','err'); }
-    const priv = await crypto.subtle.importKey('pkcs8', privBuf, {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']);
-    const out = dec.decode(await crypto.subtle.decrypt({name:'RSA-OAEP'}, priv, unb64(d.data().results[m.id])));
-    msg('<div class="result">🎁 '+esc(out)+'</div><div class="hint" style="text-align:center">¡Shhh, es secreto!</div>','');
-    if(!m.data().viewed) updateDoc(m.ref, {viewed:true}).catch(()=>{});
-  }catch(e){ console.error(e); msg('Error: '+esc(e.message),'err'); }
-  finally{ $('sGo').disabled = false; }
+    const batch = writeBatch(db);
+    batch.set(doc(db,'claims',id), {uid, at:Date.now()});
+    batch.set(doc(db,'devices',uid), {claim:id});
+    await batch.commit();
+    const r = await getDoc(doc(db,'results',id));
+    showMine({id, name, result:r.data().to});
+  }catch(e){ console.error(e); say('cMsg','No se pudo: ese nombre ya fue consultado o este celular ya consultó otro.','err'); }
+  finally{ $('cGo').disabled = false; }
 };
 </script>
 </body>
