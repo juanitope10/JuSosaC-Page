@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Primos anotados: se pueden leer; crear solo antes del sorteo; nunca borrar.
+    match /members/{id} {
+      allow read: if true;
+      allow create: if !exists(/databases/$(database)/documents/draw/main)
+        && request.resource.data.keys().hasOnly(['name','pub','wrapped','joinedAt','viewed'])
+        && request.resource.data.viewed == false;
+      // lo único que se puede cambiar es marcar "viewed" = true
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewed'])
+        && request.resource.data.viewed == true;
+      allow delete: if false;
+    }
+
+    // Sorteo: se escribe una sola vez y no se puede modificar ni borrar.
+    match /draw/main {
+      allow read: if true;
+      allow create: if true;   // si ya existe, Firestore lo trata como update (denegado)
+      allow update, delete: if false;
+    }
+  }
+}

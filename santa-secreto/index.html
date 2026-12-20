@@ -5,174 +5,198 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Santa Secreto 🎅</title>
 <style>
-  :root{--bg:#0f2a1d;--card:#fff;--red:#c62828;--green:#1b5e20;--ink:#222}
+  :root{--bg:#0f2a1d;--red:#c62828;--green:#1b5e20}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center;padding:16px}
+  body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#222;min-height:100vh;display:flex;justify-content:center;padding:16px}
   .wrap{width:100%;max-width:480px}
   h1{color:#fff;text-align:center;margin:8px 0 16px}
-  .card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 14px #0005}
-  input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #bbb;width:100%}
-  button{background:var(--red);color:#fff;border:0;font-weight:600;cursor:pointer;margin-top:8px}
-  button.sec{background:#eee;color:#222}
+  .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 14px #0005}
+  input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #bbb;width:100%;margin-top:8px}
+  button{background:var(--red);color:#fff;border:0;font-weight:600;cursor:pointer}
   button:disabled{opacity:.5}
-  .row{display:flex;gap:8px}.row button{width:auto;margin-top:0}
-  ul{list-style:none;padding:0;margin:12px 0}
-  li{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f4f4f4;border-radius:8px;margin-bottom:6px}
-  li button{width:auto;padding:4px 10px;margin:0;background:#999}
-  .hint{font-size:.85rem;color:#666}
-  .result{font-size:1.6rem;text-align:center;color:var(--green);font-weight:700;padding:14px}
-  .err{color:var(--red);text-align:center;margin-top:8px}
-  .pins li{flex-direction:column;align-items:stretch;gap:6px}
-  textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #bbb;font:inherit}
-  label.chk{display:flex;gap:8px;align-items:center;margin:8px 0}
-  label.chk input{width:auto}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tabs button{margin:0;background:#2e5a43}
+  .tabs button.on{background:var(--red)}
+  ul{list-style:none;padding:0;margin:10px 0}
+  li{display:flex;justify-content:space-between;padding:8px 10px;background:#f4f4f4;border-radius:8px;margin-bottom:6px}
+  .hint{font-size:.85rem;color:#666;margin-top:6px}
+  .result{font-size:1.7rem;text-align:center;color:var(--green);font-weight:700;padding:16px}
+  .err{color:var(--red);text-align:center;margin-top:10px}
+  .ok{color:var(--green);text-align:center;margin-top:10px}
   .hidden{display:none}
+  code{background:#eee;padding:2px 5px;border-radius:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>🎅 Santa Secreto</h1>
 
-  <!-- ORGANIZADOR -->
-  <div id="admin" class="hidden">
-    <div class="card">
-      <b>1. Agrega a los primos</b>
-      <div class="row" style="margin-top:8px">
-        <input id="nombre" placeholder="Nombre" autocomplete="off">
-        <button id="add">+</button>
-      </div>
-      <ul id="lista"></ul>
-      <div class="hint">Mínimo 3 personas. Cada uno escribirá su nombre tal como lo pongas aquí.</div>
-    </div>
-    <div class="card">
-      <b>2. Sorteo</b>
-      <label class="chk"><input type="checkbox" id="usePin" checked> Dar un PIN a cada primo (recomendado)</label>
-      <div class="hint">Sin PIN, cualquiera que sepa el nombre de otro podría ver su resultado.</div>
-      <button id="sortear" disabled>🎲 Hacer sorteo</button>
-      <div class="hint">El resultado queda fijo dentro del link que se genera. Tú tampoco lo verás.</div>
-    </div>
-    <div id="salida" class="card hidden">
-      <b>3. Manda esto</b>
-      <p class="hint">Este link es el sorteo. Compártelo con todos (el mismo para todos).</p>
-      <textarea id="link" rows="4" readonly></textarea>
-      <button id="copiar">Copiar link</button>
-      <div id="pinsBox" class="hidden">
-        <p class="hint">Cada primo necesita su PIN. Envíaselo por privado:</p>
-        <ul class="pins" id="pins"></ul>
-      </div>
-    </div>
+  <div id="setup" class="card hidden">
+    <b>Falta configurar Firebase</b>
+    <p class="hint">Pega tu <code>firebaseConfig</code> al inicio del script de <code>santa-secreto/index.html</code>.</p>
   </div>
 
-  <!-- PRIMO -->
-  <div id="primo" class="hidden">
+  <div id="app" class="hidden">
+    <div class="tabs">
+      <button id="tabJoin" class="on">Anotarme</button>
+      <button id="tabSee">Ver mi amigo</button>
+    </div>
+
+    <div id="paneJoin" class="card">
+      <b>Anótate</b>
+      <input id="jName" placeholder="Tu nombre" autocomplete="off">
+      <input id="jPass" type="password" placeholder="Inventa tu clave secreta (mín. 6)" autocomplete="new-password">
+      <input id="jPass2" type="password" placeholder="Repite tu clave" autocomplete="new-password">
+      <button id="jGo">Anotarme</button>
+      <div class="hint">Esta clave es solo tuya: te la pedirá la página para revelarte a quién le regalas. No la compartas y no la olvides, no se puede recuperar.</div>
+      <div id="jMsg"></div>
+    </div>
+
+    <div id="paneSee" class="card hidden">
+      <b>¿A quién le regalo?</b>
+      <input id="sName" placeholder="Tu nombre" autocomplete="off">
+      <input id="sPass" type="password" placeholder="Tu clave secreta" autocomplete="current-password">
+      <button id="sGo">Ver</button>
+      <div id="sMsg"></div>
+    </div>
+
     <div class="card">
-      <b>Descubre a quién le regalas</b>
-      <input id="miNombre" placeholder="Tu nombre" autocomplete="off" style="margin-top:10px">
-      <input id="miPin" placeholder="Tu PIN" inputmode="numeric" class="hidden" style="margin-top:8px" autocomplete="off">
-      <button id="ver">Ver mi amigo secreto</button>
-      <div id="res"></div>
+      <b>Primos anotados (<span id="count">0</span>)</b>
+      <ul id="list"></ul>
+      <div id="status" class="hint"></div>
+    </div>
+
+    <div id="admin" class="card hidden">
+      <b>Organizador</b>
+      <p class="hint">Cuando estén todos anotados. El sorteo se hace una sola vez y ya no se puede repetir ni añadir a nadie.</p>
+      <button id="draw" disabled>🎲 Hacer el sorteo (definitivo)</button>
+      <div id="aMsg"></div>
     </div>
   </div>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, writeBatch }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== PEGA AQUÍ TU CONFIG DE FIREBASE ======
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
+// =============================================
+
+const $ = id => document.getElementById(id);
+if(!firebaseConfig.projectId){ $('setup').classList.remove('hidden'); throw new Error('sin config'); }
+$('app').classList.remove('hidden');
+const db = getFirestore(initializeApp(firebaseConfig));
+
 const enc = new TextEncoder(), dec = new TextDecoder();
 const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
-const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const unb64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
-const $ = id => document.getElementById(id);
+const idOf = s => norm(s).replace(/[^a-z0-9]/g,'_');
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+const esc = s => s.replace(/[<>&"]/g, c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const rand = n => { const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; };
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
 
-async function key(secret, salt){
-  const base = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:150000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+async function passKey(pass, salt){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:300000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
 }
-async function encrypt(secret, text){
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, await key(secret, salt), enc.encode(text));
-  return [b64(salt), b64(iv), b64(ct)].join('.');
-}
-async function decrypt(secret, blob){
-  const [s,i,c] = blob.split('.').map(unb64);
-  return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:i}, await key(secret, s), c));
-}
-function rand(n){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
-function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+const RSA = {name:'RSA-OAEP', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256'};
 
-// ---- Organizador ----
-let nombres = JSON.parse(localStorage.getItem('santa_nombres')||'[]');
+let members = [], drawn = false;
+
+// ---- pestañas ----
+const tab = which => {
+  $('paneJoin').classList.toggle('hidden', which!=='join');
+  $('paneSee').classList.toggle('hidden', which!=='see');
+  $('tabJoin').classList.toggle('on', which==='join');
+  $('tabSee').classList.toggle('on', which==='see');
+};
+$('tabJoin').onclick = ()=>tab('join'); $('tabSee').onclick = ()=>tab('see');
+if(location.hash === '#admin') $('admin').classList.remove('hidden');
+
+// ---- lista en vivo ----
 function pintar(){
-  $('lista').innerHTML = '';
-  nombres.forEach((n,i)=>{
-    const li = document.createElement('li');
-    li.textContent = n;
-    const b = document.createElement('button'); b.textContent='✕';
-    b.onclick = ()=>{ nombres.splice(i,1); guardar(); };
-    li.appendChild(b); $('lista').appendChild(li);
-  });
-  $('sortear').disabled = nombres.length < 3;
+  $('count').textContent = members.length;
+  $('list').innerHTML = members.map(m =>
+    `<li><span>${esc(m.name)}</span><span>${drawn ? (m.viewed ? '👀 ya consultó' : '⏳ pendiente') : '✅'}</span></li>`).join('');
+  $('status').textContent = drawn ? 'El sorteo ya se hizo. 🎁' : 'Esperando a que se anoten todos…';
+  $('jGo').disabled = drawn;
+  $('draw').disabled = drawn || members.length < 3;
 }
-function guardar(){ localStorage.setItem('santa_nombres', JSON.stringify(nombres)); pintar(); }
-function agregar(){
-  const n = $('nombre').value.trim().replace(/\s+/g,' ');
-  if(!n) return;
-  if(nombres.some(x=>norm(x)===norm(n))){ alert('Ese nombre ya está'); return; }
-  nombres.push(n); $('nombre').value=''; guardar(); $('nombre').focus();
-}
-$('add').onclick = agregar;
-$('nombre').addEventListener('keydown', e=>{ if(e.key==='Enter') agregar(); });
+onSnapshot(collection(db,'members'), s => {
+  members = s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
+  pintar();
+});
+onSnapshot(doc(db,'draw','main'), s => { drawn = s.exists(); pintar(); });
 
-$('sortear').onclick = async () => {
-  if(!confirm('¿Hacer el sorteo con '+nombres.length+' personas? Se genera un link nuevo cada vez que lo hagas.')) return;
-  const usePin = $('usePin').checked;
-  const orden = shuffle(nombres);          // un solo ciclo: nadie se toca a sí mismo ni hay parejas cruzadas
-  const pins = {}, datos = [];
-  for(let i=0;i<orden.length;i++){
-    const quien = orden[i], aQuien = orden[(i+1)%orden.length];
-    const pin = usePin ? String(1000+rand(9000)) : '';
-    pins[quien] = pin;
-    datos.push(await encrypt(norm(quien)+'|'+pin, aQuien));
-  }
-  const payload = {p: usePin?1:0, d: shuffle(datos)};
-  const link = location.origin + location.pathname + '#' + b64(enc.encode(JSON.stringify(payload)));
-  $('link').value = link;
-  $('salida').classList.remove('hidden');
-  $('pinsBox').classList.toggle('hidden', !usePin);
-  $('pins').innerHTML = '';
-  if(usePin) nombres.forEach(n=>{
-    const li = document.createElement('li');
-    const msg = `🎅 Santa Secreto\nEntra a: ${link}\nTu nombre: ${n}\nTu PIN: ${pins[n]}`;
-    li.innerHTML = `<span><b></b> — PIN <b>${pins[n]}</b></span>`;
-    li.querySelector('b').textContent = n;
-    const a = document.createElement('button'); a.textContent='Enviar por WhatsApp';
-    a.onclick = ()=> window.open('https://wa.me/?text='+encodeURIComponent(msg), '_blank');
-    li.appendChild(a); $('pins').appendChild(li);
-  });
-  $('salida').scrollIntoView({behavior:'smooth'});
-};
-$('copiar').onclick = async ()=>{ await navigator.clipboard.writeText($('link').value); $('copiar').textContent='¡Copiado!'; };
-
-// ---- Primo ----
-let payload = null;
-$('ver').onclick = async () => {
-  $('res').innerHTML='';
-  const n = norm($('miNombre').value), pin = payload.p ? $('miPin').value.trim() : '';
-  if(!n) return;
-  for(const blob of payload.d){
-    try{
-      const r = await decrypt(n+'|'+pin, blob);
-      $('res').innerHTML = '<div class="result">🎁 ' + r.replace(/[<>&]/g,'') + '</div><div class="hint" style="text-align:center">¡Shhh, es secreto!</div>';
-      return;
-    }catch(e){}
-  }
-  $('res').innerHTML = '<div class="err">Nombre'+(payload.p?' o PIN':'')+' incorrecto</div>';
+// ---- anotarse ----
+$('jGo').onclick = async () => {
+  const name = $('jName').value.trim().replace(/\s+/g,' '), p = $('jPass').value;
+  const msg = (t,c)=>{ $('jMsg').className=c; $('jMsg').textContent=t; };
+  if(!name) return msg('Escribe tu nombre','err');
+  if(p.length < 6) return msg('La clave debe tener al menos 6 caracteres','err');
+  if(p !== $('jPass2').value) return msg('Las claves no coinciden','err');
+  $('jGo').disabled = true; msg('Anotando… (unos segundos)','hint');
+  try{
+    const ref = doc(db,'members',idOf(name));
+    if((await getDoc(ref)).exists()) { msg('Ese nombre ya está anotado','err'); return; }
+    const kp = await crypto.subtle.generateKey(RSA, true, ['encrypt','decrypt']);
+    const pub = JSON.stringify(await crypto.subtle.exportKey('jwk', kp.publicKey));
+    const priv = await crypto.subtle.exportKey('pkcs8', kp.privateKey);
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, await passKey(p, salt), priv);
+    await setDoc(ref, {name, pub, wrapped:{salt:b64(salt), iv:b64(iv), ct:b64(ct)}, joinedAt:Date.now(), viewed:false});
+    msg('¡Listo, '+name+'! Guarda bien tu clave. 🎄','ok');
+    $('jName').value=$('jPass').value=$('jPass2').value='';
+  }catch(e){ console.error(e); msg('No se pudo anotar (¿ya se hizo el sorteo?)','err'); }
+  finally{ $('jGo').disabled = drawn; }
 };
 
-// ---- Arranque ----
-if(location.hash.length > 1){
-  try{ payload = JSON.parse(dec.decode(unb64(location.hash.slice(1)))); }catch(e){}
-}
-if(payload){ $('primo').classList.remove('hidden'); if(payload.p) $('miPin').classList.remove('hidden'); }
-else { $('admin').classList.remove('hidden'); pintar(); }
+// ---- sorteo (una sola vez) ----
+$('draw').onclick = async () => {
+  if(!confirm('¿Sortear con '+members.length+' personas? Es definitivo.')) return;
+  $('draw').disabled = true;
+  try{
+    const orden = shuffle(members);   // un solo ciclo: nadie se toca a sí mismo
+    const results = {};
+    for(let i=0;i<orden.length;i++){
+      const pub = await crypto.subtle.importKey('jwk', JSON.parse(orden[i].pub), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['encrypt']);
+      const ct = await crypto.subtle.encrypt({name:'RSA-OAEP'}, pub, enc.encode(orden[(i+1)%orden.length].name));
+      results[orden[i].id] = b64(ct);
+    }
+    await setDoc(doc(db,'draw','main'), {results, at:Date.now()});
+    $('aMsg').className='ok'; $('aMsg').textContent='Sorteo hecho. Avisa a los primos que entren a "Ver mi amigo".';
+  }catch(e){ console.error(e); $('aMsg').className='err'; $('aMsg').textContent='Error: '+e.message; $('draw').disabled=false; }
+};
+
+// ---- ver resultado ----
+$('sGo').onclick = async () => {
+  const msg = (t,c)=>{ $('sMsg').className=c; $('sMsg').innerHTML=t; };
+  const name = $('sName').value, p = $('sPass').value;
+  if(!name || !p) return msg('Escribe nombre y clave','err');
+  $('sGo').disabled = true; msg('Revisando…','hint');
+  try{
+    const [m, d] = await Promise.all([getDoc(doc(db,'members',idOf(name))), getDoc(doc(db,'draw','main'))]);
+    if(!m.exists()) return msg('No encontré ese nombre','err');
+    if(!d.exists()) return msg('El sorteo todavía no se ha hecho','err');
+    const w = m.data().wrapped;
+    let privBuf;
+    try{ privBuf = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(w.iv)}, await passKey(p, unb64(w.salt)), unb64(w.ct)); }
+    catch{ return msg('Clave incorrecta','err'); }
+    const priv = await crypto.subtle.importKey('pkcs8', privBuf, {name:'RSA-OAEP', hash:'SHA-256'}, false, ['decrypt']);
+    const out = dec.decode(await crypto.subtle.decrypt({name:'RSA-OAEP'}, priv, unb64(d.data().results[m.id])));
+    msg('<div class="result">🎁 '+esc(out)+'</div><div class="hint" style="text-align:center">¡Shhh, es secreto!</div>','');
+    if(!m.data().viewed) updateDoc(m.ref, {viewed:true}).catch(()=>{});
+  }catch(e){ console.error(e); msg('Error: '+esc(e.message),'err'); }
+  finally{ $('sGo').disabled = false; }
+};
 </script>
 </body>
 </html>
